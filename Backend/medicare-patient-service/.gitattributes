@@ -1,2 +1,23 @@
-/mvnw text eol=lf
+
+# Default line endings
+* text=auto eol=lf
+
+# Java and Maven
+*.java text eol=lf
+*.xml text eol=lf
+*.properties text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Frontend
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
 *.cmd text eol=crlf
