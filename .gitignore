@@ -12,6 +12,8 @@ Explore
 .gradle/
 build/
 # Local IDE workspace
+# Ignore entire folders
+/Explore/
 /IDE/
 
 # ==============================
