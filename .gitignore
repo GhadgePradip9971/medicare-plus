@@ -1,0 +1,74 @@
+
+# ==============================
+# Java / Maven
+# ==============================
+*.class
+target/
+**/target/
+
+# ==============================
+# Gradle (if used in future)
+# ==============================
+.gradle/
+build/
+
+# ==============================
+# IntelliJ IDEA
+# ==============================
+.idea/
+*.iml
+out/
+
+# ==============================
+# Eclipse
+# ==============================
+.classpath
+.project
+.settings/
+
+# ==============================
+# VS Code
+# ==============================
+.vscode/
+
+# ==============================
+# Node.js / React
+# ==============================
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+
+# ==============================
+# Environment variables / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Application logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# Local configuration containing secrets
+# ==============================
+application-local.properties
+application-local.yml
+application-secret.properties
+application-secret.yml
+
+# ==============================
+# Operating system files
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.swp
