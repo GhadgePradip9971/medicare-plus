@@ -5,7 +5,7 @@
 *.class
 target/
 **/target/
-
+Explore
 # ==============================
 # Gradle (if used in future)
 # ==============================
