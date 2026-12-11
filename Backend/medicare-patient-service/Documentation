@@ -1,0 +1,38 @@
+
+
+
+
+## Step 12 – DTO Layer
+
+Implemented the DTO layer to separate API request and response
+objects from JPA entities.
+
+### DTO Classes
+
+1. PatientRequestDto
+   - Used for patient creation.
+   - Includes Jakarta Bean Validation annotations.
+
+2. PatientUpdateRequest
+   - Used for updating existing patient information.
+   - Requires mandatory patient fields.
+
+3. PatientResponseDto
+   - Defines the patient information returned by APIs.
+   - Includes patient ID, status and audit timestamps.
+
+### Validation
+
+- @NotBlank
+- @NotNull
+- @Email
+- @Size
+- @Pattern
+- @Past
+
+### Design Notes
+
+- JPA entities are not exposed directly through REST APIs.
+- Database-generated fields are excluded from request DTOs.
+- Patient status is not directly editable through the update DTO.
+- DTO mapping will be implemented in a later layer.
