@@ -816,3 +816,74 @@ Expected result: `BUILD SUCCESS`.
 - `14-patient-mapper-code.png`
 - `15-mapper-maven-compile.png`
 
+=====================================================================================================
+## Step 14 – Service Layer
+
+Implemented the Patient Service business logic using a service interface and its implementation class.
+
+### Package structure
+
+`com.medicareplus.patient.service`
+
+`com.medicareplus.patient.service.impl`
+
+### Classes created
+
+1. `PatientService.java`
+   - Defines the Patient Service business operations.
+   - Separates the service contract from implementation.
+
+2. `PatientServiceImpl.java`
+   - Implements patient management operations.
+   - Uses PatientRepository for database operations.
+   - Uses PatientMapper for DTO and entity conversion.
+
+### Implemented operations
+
+- Create a patient.
+- Retrieve a patient by ID.
+- Retrieve all patients.
+- Update patient information.
+- Retrieve a patient by email.
+- Search patients by first name or last name.
+- Retrieve patients by status.
+- Deactivate a patient.
+
+### Important Spring annotations
+
+- `@Service`
+- `@RequiredArgsConstructor`
+- `@Transactional`
+
+### Business rules
+
+- Duplicate patient email is checked before creating a patient.
+- Duplicate email is checked when updating a patient's email.
+- Missing patient records produce an exception.
+- Patient records are deactivated rather than physically deleted.
+- Entity-to-DTO conversion is handled by PatientMapper.
+- Read operations use read-only transaction configuration by default.
+
+### Verification
+
+Executed:
+
+`mvn clean compile`
+
+Expected result: `BUILD SUCCESS`.
+
+### Future improvements
+
+- Custom business exceptions.
+- Centralized exception handling.
+- Pagination and sorting.
+- Unit testing.
+- Authorization and ownership checks.
+
+### Screenshots
+
+- `16-patient-service-package.png`
+- `17-patient-service-interface.png`
+- `18-patient-service-implementation.png`
+- `19-patient-service-maven-compile.png`
+------------------------------------------------------------------------------------
