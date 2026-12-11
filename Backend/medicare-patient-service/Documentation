@@ -1,7 +1,740 @@
 
+# MediCare Plus – Patient Service
+## Implementation Documentation (Steps 1–11)
 
+## 1. Patient Service Overview
 
+The Patient Service is a core business microservice in the MediCare Plus – Healthcare Services & Patient Care Portal.
 
+It is responsible for managing patient information, including personal details, contact information, date of birth, gender and patient status.
+
+The service is developed using Java, Spring Boot, Spring Data JPA and MySQL. It follows a layered architecture to keep the application maintainable and extensible.
+
+### Main responsibilities
+
+- Manage patient information.
+- Store and retrieve patient details.
+- Search patients by name.
+- Retrieve patients based on their status.
+- Maintain patient creation and modification timestamps.
+- Provide a foundation for future patient registration and profile APIs.
+
+### Technology stack
+
+| Technology | Purpose |
+|---|---|
+| Java 21 | Programming language |
+| Spring Boot | Backend application framework |
+| Maven | Dependency and build management |
+| Spring Web | REST API development |
+| Spring Data JPA | Database access |
+| Hibernate | ORM implementation |
+| MySQL | Relational database |
+| Jakarta Validation | Request validation support |
+| Lombok | Reduces boilerplate code |
+| IntelliJ IDEA Ultimate | Development IDE |
+| Git and GitHub | Version control |
+
+---
+
+## 2. Step 1 – Create the Spring Boot Maven Project
+
+Created a separate Spring Boot application for the Patient Service using the Spring project wizard in IntelliJ IDEA Ultimate.
+
+### Project details
+
+| Property | Value |
+|---|---|
+| Project name | medicare-patient-service |
+| Group | com.medicareplus |
+| Artifact | medicare-patient-service |
+| Package | com.medicareplus.patient |
+| Language | Java |
+| Java version | 21 |
+| Build tool | Maven |
+| Packaging | Jar |
+
+### Project location
+
+`Backend/medicare-patient-service`
+
+### Purpose
+
+Each business microservice is maintained as an independent Spring Boot Maven project. This provides separate development, deployment and database ownership boundaries.
+
+The Patient Service is maintained inside the main MediCare Plus Git repository.
+
+---
+
+## 3. Step 2 – Add Maven Dependencies
+
+The following dependencies were selected while creating the Spring Boot project.
+
+| Dependency | Purpose |
+|---|---|
+| Spring Web | Build REST APIs |
+| Spring Data JPA | Repository and persistence support |
+| MySQL Driver | Connect Spring Boot to MySQL |
+| Validation | Validate incoming data |
+| Lombok | Reduce boilerplate code |
+| Spring Boot DevTools | Improve local development experience |
+
+### Dependency explanation
+
+**Spring Web:** Provides REST controller support and HTTP request handling.
+
+**Spring Data JPA:** Provides repository abstractions for database operations.
+
+**MySQL Driver:** Enables communication between the application and MySQL.
+
+**Validation:** Provides Jakarta Bean Validation annotations for validating incoming data.
+
+**Lombok:** Generates common methods such as getters and setters.
+
+**DevTools:** Provides development-time conveniences such as automatic application restart.
+
+Maven manages these dependencies through the `pom.xml` file.
+
+---
+
+## 4. Step 3 – Create the Base Package Structure
+
+The base Java package is:
+
+`com.medicareplus.patient`
+
+The package structure separates application responsibilities.
+
+### Current package structure
+
+```text
+com.medicareplus.patient
+│
+├── PatientServiceApplication.java
+│
+├── entity
+│   ├── BaseEntity.java
+│   └── Patient.java
+│
+├── enums
+│   ├── Gender.java
+│   └── PatientStatus.java
+│
+└── repository
+    └── PatientRepository.java
+```
+
+### Package responsibilities
+
+| Package | Responsibility |
+|---|---|
+| Root package | Main Spring Boot application |
+| entity | JPA entity classes |
+| enums | Fixed application values |
+| repository | Database access interfaces |
+
+Additional packages such as `dto`, `service`, `controller`, `exception` and `mapper` will be introduced as implementation progresses.
+
+---
+
+## 5. Step 4 – Create the Main Spring Boot Application Class
+
+File:
+
+`PatientServiceApplication.java`
+
+Package:
+
+`com.medicareplus.patient`
+
+### Implementation
+
+```java
+package com.medicareplus.patient;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
+
+@SpringBootApplication
+@EnableJpaAuditing
+public class PatientServiceApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(PatientServiceApplication.class, args);
+    }
+}
+```
+
+### Annotation explanation
+
+**@SpringBootApplication**
+
+Enables Spring Boot auto-configuration, component scanning and application configuration.
+
+**@EnableJpaAuditing**
+
+Enables Spring Data JPA auditing so that fields annotated with `@CreatedDate` and `@LastModifiedDate` can be populated automatically.
+
+**SpringApplication.run()**
+
+Starts the Spring Boot application.
+
+---
+
+## 6. Step 5 – Configure the Application Properties
+
+File:
+
+`src/main/resources/application.properties`
+
+### Configuration
+
+```properties
+spring.application.name=medicare-patient-service
+
+server.port=8082
+
+spring.datasource.url=jdbc:mysql://localhost:3306/medicare_patient_db
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD}
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.open-in-view=false
+```
+
+### Configuration explanation
+
+| Property | Purpose |
+|---|---|
+| spring.application.name | Defines the service name |
+| server.port | Runs Patient Service on port 8082 |
+| spring.datasource.url | Defines the MySQL connection URL |
+| spring.datasource.username | Reads DB username from environment variable, with root as fallback |
+| spring.datasource.password | Reads the database password from an environment variable |
+| ddl-auto=update | Updates the database schema based on entity changes |
+| show-sql=true | Displays generated SQL queries |
+| format_sql=true | Formats SQL output |
+| open-in-view=false | Disables Open EntityManager in View |
+
+### Environment variables
+
+Configure these in the IntelliJ IDEA Run Configuration:
+
+- `DB_USERNAME`
+- `DB_PASSWORD`
+
+Database credentials should not be committed to Git.
+
+`ddl-auto=update` is being used for early local development. A database migration solution such as Flyway can be introduced later.
+
+---
+
+## 7. Step 6 – Create the MySQL Database
+
+Database name:
+
+`medicare_patient_db`
+
+SQL command:
+
+```sql
+CREATE DATABASE medicare_patient_db;
+```
+
+### Database details
+
+| Property | Value |
+|---|---|
+| Database | medicare_patient_db |
+| Database type | MySQL |
+| Host | localhost |
+| Port | 3306 |
+| Service port | 8082 |
+
+### Database ownership
+
+The Patient Service owns its patient database.
+
+Other microservices must not directly access this database. Cross-service communication will use APIs or messaging rather than direct database access.
+
+---
+
+## 8. Step 7 – Configure JPA Auditing
+
+JPA auditing is used to automatically maintain entity creation and modification timestamps.
+
+The main application class has the `@EnableJpaAuditing` annotation.
+
+The auditing fields are defined in `BaseEntity.java` using:
+
+- `@CreatedDate`
+- `@LastModifiedDate`
+
+### Benefits
+
+- Automatically tracks record creation time.
+- Automatically tracks record modification time.
+- Reduces repetitive timestamp handling.
+- Provides a consistent audit structure for entities.
+
+---
+
+## 9. Step 8 – Create BaseEntity
+
+File:
+
+`entity/BaseEntity.java`
+
+### Implementation
+
+```java
+package com.medicareplus.patient.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.MappedSuperclass;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
+public abstract class BaseEntity {
+
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+}
+```
+
+### Annotation explanation
+
+**@MappedSuperclass**
+
+Allows child entities to inherit the mapped persistent fields without creating a separate database table for the superclass.
+
+**@EntityListeners(AuditingEntityListener.class)**
+
+Connects the entity to Spring Data JPA's auditing listener.
+
+**@CreatedDate**
+
+Automatically records the creation timestamp.
+
+**@LastModifiedDate**
+
+Automatically records the latest modification timestamp.
+
+**@Column(nullable = false, updatable = false)**
+
+Ensures that the creation timestamp is not updated after the record is inserted.
+
+**@Getter and @Setter**
+
+Lombok generates getter and setter methods.
+
+### Design benefit
+
+Future entities in this service can extend `BaseEntity` to reuse common audit fields.
+
+---
+
+## 10. Step 9 – Create the Enum Classes
+
+Enums define a fixed set of allowed values in the application.
+
+Two enum classes were created.
+
+### 10.1 Gender.java
+
+Location:
+
+`enums/Gender.java`
+
+Implementation:
+
+```java
+package com.medicareplus.patient.enums;
+
+public enum Gender {
+    MALE,
+    FEMALE,
+    OTHER,
+    PREFER_NOT_TO_SAY
+}
+```
+
+Purpose:
+
+Defines the allowed gender values for a patient.
+
+### 10.2 PatientStatus.java
+
+Location:
+
+`enums/PatientStatus.java`
+
+Implementation:
+
+```java
+package com.medicareplus.patient.enums;
+
+public enum PatientStatus {
+    ACTIVE,
+    INACTIVE
+}
+```
+
+Purpose:
+
+Defines whether a patient record is active or inactive.
+
+### Why use enums?
+
+- Restricts values to predefined options.
+- Improves type safety.
+- Avoids inconsistent string values.
+- Makes application code easier to maintain.
+
+In the Patient entity, enums are stored using `EnumType.STRING` so that database values remain readable.
+
+---
+
+## 11. Step 10 – Create the Patient Entity
+
+File:
+
+`entity/Patient.java`
+
+### Implementation
+
+```java
+package com.medicareplus.patient.entity;
+
+import com.medicareplus.patient.enums.Gender;
+import com.medicareplus.patient.enums.PatientStatus;
+import jakarta.persistence.*;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(
+    name = "patients",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_patient_email",
+            columnNames = "email"
+        )
+    }
+)
+@Getter
+@Setter
+@NoArgsConstructor
+public class Patient extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 50)
+    private String firstName;
+
+    @Column(nullable = false, length = 50)
+    private String lastName;
+
+    @Column(nullable = false, length = 100)
+    private String email;
+
+    @Column(nullable = false, length = 16)
+    private String phone;
+
+    @Column(nullable = false)
+    private LocalDate dateOfBirth;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private Gender gender;
+
+    @Column(length = 255)
+    private String address;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private PatientStatus status = PatientStatus.ACTIVE;
+}
+```
+
+### Entity annotation explanation
+
+**@Entity**
+
+Marks the class as a JPA entity.
+
+**@Table**
+
+Defines the database table name and unique email constraint.
+
+**@Id**
+
+Marks the primary key.
+
+**@GeneratedValue(strategy = GenerationType.IDENTITY)**
+
+Uses database-generated identity values for the primary key.
+
+**@Column**
+
+Defines column constraints and lengths.
+
+**@Enumerated(EnumType.STRING)**
+
+Stores enum values as readable strings rather than ordinal numbers.
+
+**@NoArgsConstructor**
+
+Generates a no-argument constructor using Lombok.
+
+**extends BaseEntity**
+
+Inherits the creation and modification timestamps.
+
+### Patient entity fields
+
+| Field | Java type | Description |
+|---|---|---|
+| id | Long | Primary key |
+| firstName | String | Patient's first name |
+| lastName | String | Patient's last name |
+| email | String | Unique patient email |
+| phone | String | Contact number |
+| dateOfBirth | LocalDate | Date of birth |
+| gender | Gender | Gender enum |
+| address | String | Patient address |
+| status | PatientStatus | Active or inactive |
+| createdAt | LocalDateTime | Creation timestamp |
+| updatedAt | LocalDateTime | Last modification timestamp |
+
+### Design decisions
+
+- Patient email has a unique database constraint.
+- Patient status defaults to `ACTIVE`.
+- Audit timestamps are inherited from `BaseEntity`.
+- Patient records should be deactivated rather than physically deleted as the normal business operation.
+- Authentication credentials will be owned by the Auth Service.
+- The Auth Service and Patient Service will be connected through identifiers and APIs when authentication integration is implemented.
+
+---
+
+## 12. Step 11 – Create the Patient Repository
+
+File:
+
+`repository/PatientRepository.java`
+
+### Implementation
+
+```java
+package com.medicareplus.patient.repository;
+
+import com.medicareplus.patient.entity.Patient;
+import com.medicareplus.patient.enums.PatientStatus;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface PatientRepository
+        extends JpaRepository<Patient, Long> {
+
+    Optional<Patient> findByEmail(String email);
+
+    boolean existsByEmail(String email);
+
+    List<Patient> findByFirstNameContainingIgnoreCase(
+            String firstName
+    );
+
+    List<Patient> findByLastNameContainingIgnoreCase(
+            String lastName
+    );
+
+    List<Patient> findByStatus(PatientStatus status);
+}
+```
+
+### Repository explanation
+
+**JpaRepository**
+
+Provides standard database operations without requiring a manual implementation class.
+
+It includes methods such as:
+
+- `save()`
+- `findById()`
+- `findAll()`
+- `deleteById()`
+- `existsById()`
+
+### Custom query methods
+
+| Method | Purpose |
+|---|---|
+| findByEmail() | Finds a patient using email |
+| existsByEmail() | Checks whether an email already exists |
+| findByFirstNameContainingIgnoreCase() | Searches first names without case sensitivity |
+| findByLastNameContainingIgnoreCase() | Searches last names without case sensitivity |
+| findByStatus() | Finds patients by active or inactive status |
+
+Spring Data JPA derives queries from the method names. A separate repository implementation class is not required.
+
+### Why use Optional?
+
+`Optional<Patient>` represents a patient that may or may not exist for a given email. It allows the service layer to handle missing results explicitly.
+
+---
+
+## 13. Verification and Build
+
+After completing Steps 1–11, verify the project.
+
+### Maven compilation
+
+Run from the Patient Service project directory:
+
+```bash
+mvn clean compile
+```
+
+Expected result:
+
+```text
+BUILD SUCCESS
+```
+
+### Application startup
+
+Run `PatientServiceApplication.java` from IntelliJ IDEA Ultimate.
+
+Verify:
+
+- Spring Boot starts successfully.
+- The application uses port 8082.
+- MySQL connection is successful.
+- Hibernate initializes the entity mapping.
+- The `patients` table is created or updated by Hibernate when schema generation is enabled.
+- No database connection or entity mapping errors appear.
+
+### Important note
+
+At this stage, the repository layer is implemented, but REST endpoints and service-layer operations have not yet been implemented. Therefore, patient creation and retrieval through HTTP APIs are not yet available.
+
+---
+
+## 14. Screenshot Documentation
+
+Store screenshots in:
+
+`Project/documentation/patient-service/screenshots/`
+
+Suggested screenshot names:
+
+| Screenshot | Content |
+|---|---|
+| 01-project-structure.png | Patient Service project in IntelliJ |
+| 02-maven-dependencies.png | Dependencies in pom.xml |
+| 03-package-structure.png | Java package structure |
+| 04-main-application-class.png | PatientServiceApplication |
+| 05-application-properties.png | Database and server configuration |
+| 06-mysql-database.png | medicare_patient_db in MySQL |
+| 07-base-entity.png | BaseEntity implementation |
+| 08-enum-classes.png | Gender and PatientStatus |
+| 09-patient-entity.png | Patient entity implementation |
+| 10-patient-repository.png | PatientRepository implementation |
+| 11-maven-build-success.png | Successful Maven compilation |
+| 12-application-startup.png | Successful Spring Boot startup |
+
+Capture actual screenshots from your environment. These filenames are documentation references, not pre-existing screenshot files.
+
+---
+
+## 15. Git Version Control
+
+The Patient Service is part of the main MediCare Plus Git repository.
+
+Repository root:
+
+`K:\MedicarePlus\main`
+
+The project uses a single Git repository. Individual microservices must not have nested Git repositories.
+
+### Suggested milestone commit
+
+```bash
+git add .
+git commit -m "Implement patient entity and repository layer"
+git push origin main
+```
+
+Documentation and screenshots should be included in the relevant milestone commit.
+
+---
+
+## 16. Current Implementation Status
+
+| Component | Status |
+|---|---|
+| Spring Boot Maven project | Implemented |
+| Dependencies | Configured |
+| Package structure | Created |
+| Main application class | Implemented |
+| Application properties | Configured |
+| MySQL database | Configured |
+| JPA auditing | Configured |
+| BaseEntity | Implemented |
+| Gender enum | Implemented |
+| PatientStatus enum | Implemented |
+| Patient entity | Implemented |
+| Patient repository | Implemented |
+| DTO layer | Step 12 – separate implementation |
+| Mapper layer | Planned |
+| Service layer | Planned |
+| Controller layer | Planned |
+| Exception handling | Planned |
+| REST API testing | Planned |
+| Security integration | Planned |
+
+---
+
+## 17. Conclusion
+
+Steps 1–11 establish the foundation of the MediCare Plus Patient Service.
+
+The Spring Boot Maven project has been created, MySQL configuration has been added, JPA auditing has been configured, and the Patient entity and repository have been implemented.
+
+This foundation prepares the application for the DTO, mapper, service, controller and security layers that will follow.
+
+The Patient Service will eventually expose secure REST APIs for patient profile management and patient information retrieval, integrated with the other MediCare Plus microservices.
 ## Step 12 – DTO Layer
 
 Implemented the DTO layer to separate API request and response
@@ -36,3 +769,50 @@ objects from JPA entities.
 - Database-generated fields are excluded from request DTOs.
 - Patient status is not directly editable through the update DTO.
 - DTO mapping will be implemented in a later layer.
+----------------------------------------------------------
+## Step 13 – Mapper Layer
+
+Implemented the Patient Mapper layer to separate object conversion logic from business logic.
+
+### Package
+
+`com.medicareplus.patient.mapper`
+
+### Class
+
+`PatientMapper.java`
+
+### Mapping methods
+
+1. `toEntity(PatientRequestDto requestDto)`
+   - Converts patient creation request DTO into a Patient entity.
+
+2. `updateEntity(Patient patient, PatientUpdateRequest requestDto)`
+   - Updates an existing Patient entity using the update request DTO.
+   - Does not modify the patient ID, audit timestamps or patient status.
+
+3. `toResponseDto(Patient patient)`
+   - Converts a Patient entity into PatientResponseDto.
+   - Uses the Lombok Builder pattern.
+
+### Design decisions
+
+- Manual mapping is used instead of MapStruct.
+- Mapping logic is centralized in one Spring-managed component.
+- System-managed entity fields are not accepted from ordinary profile update requests.
+- Duplicate email validation will be handled in the service layer.
+
+### Verification
+
+Executed Maven compilation:
+
+`mvn clean compile`
+
+Expected result: `BUILD SUCCESS`.
+
+### Screenshots
+
+- `13-mapper-package.png`
+- `14-patient-mapper-code.png`
+- `15-mapper-maven-compile.png`
+
