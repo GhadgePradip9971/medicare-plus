@@ -5,6 +5,8 @@ import com.medicareplus.patient.dto.PatientResponseDto;
 import com.medicareplus.patient.dto.PatientUpdateRequest;
 import com.medicareplus.patient.entity.Patient;
 import com.medicareplus.patient.enums.PatientStatus;
+import com.medicareplus.patient.exception.DuplicatePatientException;
+import com.medicareplus.patient.exception.PatientNotFoundException;
 import com.medicareplus.patient.mapper.PatientMapper;
 import com.medicareplus.patient.repository.PatientRepository;
 import com.medicareplus.patient.service.PatientService;
@@ -27,7 +29,7 @@ public class PatientServiceImpl implements PatientService {
             PatientRequestDto requestDto) {
 
         if (patientRepository.existsByEmail(requestDto.getEmail())) {
-            throw new IllegalArgumentException(
+            throw new DuplicatePatientException(
                     "Patient already exists with email: "
                             + requestDto.getEmail()
             );
@@ -77,7 +79,7 @@ public class PatientServiceImpl implements PatientService {
 
         if (emailChanged
                 && patientRepository.existsByEmail(requestDto.getEmail())) {
-            throw new IllegalArgumentException(
+            throw new DuplicatePatientException(
                     "Another patient already exists with email: "
                             + requestDto.getEmail()
             );
@@ -97,7 +99,7 @@ public class PatientServiceImpl implements PatientService {
     public PatientResponseDto getPatientByEmail(String email) {
 
         Patient patient = patientRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new PatientNotFoundException(
                         "Patient not found with email: " + email
                 ));
 
@@ -156,7 +158,7 @@ public class PatientServiceImpl implements PatientService {
     private Patient findPatientOrThrow(Long patientId) {
 
         return patientRepository.findById(patientId)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new PatientNotFoundException(
                         "Patient not found with ID: " + patientId
                 ));
     }
