@@ -1,5 +1,6 @@
 package com.medicareplus.patient.service.impl;
 
+import com.medicareplus.patient.dto.PatientPageResponse;
 import com.medicareplus.patient.dto.PatientRequestDto;
 import com.medicareplus.patient.dto.PatientResponseDto;
 import com.medicareplus.patient.dto.PatientUpdateRequest;
@@ -11,6 +12,10 @@ import com.medicareplus.patient.mapper.PatientMapper;
 import com.medicareplus.patient.repository.PatientRepository;
 import com.medicareplus.patient.service.PatientService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -153,6 +158,80 @@ public class PatientServiceImpl implements PatientService {
 
         patientRepository.save(patient);
     }
+
+
+    @Override
+    public PatientPageResponse getAllPatientsPaginated(
+            int page,
+            int size,
+            String sortBy,
+            String sortDirection) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative");
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and 100"
+            );
+        }
+
+        List<String> allowedSortFields = List.of(
+                "id", "firstName", "lastName",
+                "email", "createdAt"
+        );
+
+        if (!allowedSortFields.contains(sortBy)) {
+            throw new IllegalArgumentException(
+                    "Invalid sort field: " + sortBy
+            );
+        }
+
+        Sort.Direction direction;
+
+        try {
+            direction = Sort.Direction.fromString(sortDirection);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException(
+                    "Sort direction must be ASC or DESC"
+            );
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(direction, sortBy)
+        );
+
+        Page<Patient> patientPage = patientRepository.findAll(pageable);
+
+        List<PatientResponseDto> patients = patientPage
+                .getContent()
+                .stream()
+                .map(patientMapper::toResponseDto)
+                .toList();
+
+        return PatientPageResponse.builder()
+                .patients(patients)
+                .pageNumber(patientPage.getNumber())
+                .pageSize(patientPage.getSize())
+                .totalElements(patientPage.getTotalElements())
+                .totalPages(patientPage.getTotalPages())
+                .first(patientPage.isFirst())
+                .last(patientPage.isLast())
+                .empty(patientPage.isEmpty())
+                .build();
+    }
+
+
+
+
+
+
+
+
+
 
 
     private Patient findPatientOrThrow(Long patientId) {

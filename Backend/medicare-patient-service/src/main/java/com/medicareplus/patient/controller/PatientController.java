@@ -1,5 +1,6 @@
 package com.medicareplus.patient.controller;
 
+import com.medicareplus.patient.dto.PatientPageResponse;
 import com.medicareplus.patient.dto.PatientRequestDto;
 import com.medicareplus.patient.dto.PatientResponseDto;
 import com.medicareplus.patient.dto.PatientUpdateRequest;
@@ -87,6 +88,25 @@ public class PatientController {
     }
 
 
+
+    @GetMapping("/paginated")
+    @Operation(summary = "Get patients with pagination and sorting")
+    public ResponseEntity<PatientPageResponse> getAllPatientsPaginated(
+
+            @RequestParam(defaultValue = "0") int page,
+
+            @RequestParam(defaultValue = "10") int size,
+
+            @RequestParam(defaultValue = "id") String sortBy,
+
+            @RequestParam(defaultValue = "ASC") String sortDirection) {
+
+        return ResponseEntity.ok(
+                patientService.getAllPatientsPaginated(
+                        page, size, sortBy, sortDirection
+                )
+        );
+    }
 
 
 

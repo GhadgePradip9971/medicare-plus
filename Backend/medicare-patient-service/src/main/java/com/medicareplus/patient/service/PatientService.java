@@ -1,6 +1,7 @@
 
 package com.medicareplus.patient.service;
 
+import com.medicareplus.patient.dto.PatientPageResponse;
 import com.medicareplus.patient.dto.PatientRequestDto;
 import com.medicareplus.patient.dto.PatientResponseDto;
 import com.medicareplus.patient.dto.PatientUpdateRequest;
@@ -30,4 +31,11 @@ public interface PatientService {
     );
 
     void deactivatePatient(Long patientId);
+
+    PatientPageResponse getAllPatientsPaginated(
+            int page,
+            int size,
+            String sortBy,
+            String sortDirection
+    );
 }
