@@ -22,7 +22,7 @@ public class PatientServiceImpl implements PatientService {
     private final PatientRepository patientRepository;
     private final PatientMapper patientMapper;
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public PatientResponseDto createPatient(
             PatientRequestDto requestDto) {
 
@@ -40,39 +40,124 @@ public class PatientServiceImpl implements PatientService {
         return patientMapper.toResponseDto(savedPatient);
     }
 
-
+    /**
+     * Retrieves a patient using patient ID.
+     */
     @Override
     public PatientResponseDto getPatientById(Long patientId) {
-        return null;
+
+        Patient patient = findPatientOrThrow(patientId);
+
+        return patientMapper.toResponseDto(patient);
     }
 
+    /**
+     * Retrieves all patients.
+     */
     @Override
     public List<PatientResponseDto> getAllPatients() {
-        return List.of();
+
+        return patientRepository.findAll()
+                .stream()
+                .map(patientMapper::toResponseDto)
+                .toList();
     }
+
 
     @Override
-    public PatientResponseDto updatePatient(Long patientId, PatientUpdateRequest requestDto) {
-        return null;
+    @Transactional
+    public PatientResponseDto updatePatient(
+            Long patientId,
+            PatientUpdateRequest requestDto) {
+
+        Patient patient = findPatientOrThrow(patientId);
+
+        boolean emailChanged =
+                !patient.getEmail().equalsIgnoreCase(requestDto.getEmail());
+
+        if (emailChanged
+                && patientRepository.existsByEmail(requestDto.getEmail())) {
+            throw new IllegalArgumentException(
+                    "Another patient already exists with email: "
+                            + requestDto.getEmail()
+            );
+        }
+
+        patientMapper.updateEntity(patient, requestDto);
+
+        Patient updatedPatient = patientRepository.save(patient);
+
+        return patientMapper.toResponseDto(updatedPatient);
     }
 
+    /**
+     * Retrieves a patient using email.
+     */
     @Override
     public PatientResponseDto getPatientByEmail(String email) {
-        return null;
+
+        Patient patient = patientRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Patient not found with email: " + email
+                ));
+
+        return patientMapper.toResponseDto(patient);
     }
 
+    /**
+     * Searches patients by first name or last name.
+     */
     @Override
     public List<PatientResponseDto> searchPatientsByName(String name) {
-        return List.of();
+
+        String searchTerm = name.trim();
+
+        List<Patient> patients =
+                patientRepository.findByFirstNameContainingIgnoreCase(
+                        searchTerm
+                );
+
+        List<Patient> lastNameMatches =
+                patientRepository.findByLastNameContainingIgnoreCase(
+                        searchTerm
+                );
+
+        return java.util.stream.Stream
+                .concat(patients.stream(), lastNameMatches.stream())
+                .distinct()
+                .map(patientMapper::toResponseDto)
+                .toList();
     }
 
-    @Override
-    public List<PatientResponseDto> getPatientsByStatus(PatientStatus status) {
-        return List.of();
-    }
 
     @Override
+    public List<PatientResponseDto> getPatientsByStatus(
+            PatientStatus status) {
+
+        return patientRepository.findByStatus(status)
+                .stream()
+                .map(patientMapper::toResponseDto)
+                .toList();
+    }
+
+
+    @Override
+    @Transactional
     public void deactivatePatient(Long patientId) {
 
+        Patient patient = findPatientOrThrow(patientId);
+
+        patient.setStatus(PatientStatus.INACTIVE);
+
+        patientRepository.save(patient);
+    }
+
+
+    private Patient findPatientOrThrow(Long patientId) {
+
+        return patientRepository.findById(patientId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Patient not found with ID: " + patientId
+                ));
     }
 }
