@@ -147,3 +147,61 @@ Save the screenshots in `Project/documentation/auth-service/screenshots/`:
 - `07-auth-user-entity.png`
 - `08-auth-users-table.png`
 - `09-auth-service-step3-verification.png`
+- ===================================
+- ## Step 6: Password Encoder Configuration
+
+### Objective
+Configure secure password hashing using Spring Security's BCrypt password encoder.
+
+### Implementation
+
+Created the following class:
+
+`config/SecurityConfig.java`
+
+Configured a `PasswordEncoder` bean using `BCryptPasswordEncoder`.
+
+### Key implementation details
+
+- `@Configuration`: Defines the class as a Spring configuration class.
+- `@Bean`: Registers the password encoder in the Spring application context.
+- `PasswordEncoder`: Provides the password encoding and matching abstraction.
+- `BCryptPasswordEncoder`: Hashes passwords using the BCrypt algorithm.
+
+### Password handling
+
+Password encoding during registration:
+
+```java
+String encodedPassword = passwordEncoder.encode(request.getPassword());
+```
+
+Password verification during login:
+
+```java
+passwordEncoder.matches(rawPassword, storedEncodedPassword);
+```
+
+Raw passwords must never be stored in the database or returned in API responses.
+
+### Verification
+
+- Maven compilation completed successfully.
+- Password encoder configuration was added successfully.
+
+### Screenshots
+
+Save screenshots under:
+
+`Project/documentation/auth-service/screenshots/`
+
+1. `16-auth-security-config.png`
+2. `17-auth-password-encoder-build-success.png`
+
+### Git commit
+
+```bash
+git add Backend/medicare-auth-service Project/documentation/auth-service
+git commit -m "Configure BCrypt password encoder"
+git push origin main
+```
