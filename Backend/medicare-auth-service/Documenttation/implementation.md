@@ -339,3 +339,67 @@ git add Backend/medicare-auth-service Project/documentation/auth-service
 git commit -m "Implement user login service"
 git push origin main
 ```
+## Step 9: JWT Dependency and Configuration
+
+### Objective
+
+Introduce JWT support into the Auth Service for secure token-based authentication.
+
+### Dependencies added
+
+Added the following JJWT dependencies to `pom.xml`:
+
+| Dependency | Responsibility |
+|---|---|
+| `jjwt-api` | JWT API interfaces |
+| `jjwt-impl` | JWT implementation |
+| `jjwt-jackson` | JSON serialization and deserialization |
+
+### JWT configuration
+
+Added the following properties to `application.properties`:
+
+```properties
+app.jwt.secret=${JWT_SECRET}
+app.jwt.expiration-ms=900000
+```
+
+### Configuration details
+
+- JWT signing secret is supplied through the `JWT_SECRET` environment variable.
+- The access token expiration is configured as 900,000 milliseconds (15 minutes).
+- The secret is not committed to source control.
+- A strong Base64-encoded secret is used for HS256 signing.
+
+### Security considerations
+
+- Never hardcode the JWT signing secret in the source code.
+- Never commit the signing secret to Git.
+- Access tokens have a limited lifetime.
+- Refresh token handling will be designed separately.
+
+### Verification
+
+Run:
+
+```bash
+mvn clean compile
+```
+
+Expected result: `BUILD SUCCESS`.
+
+### Screenshots
+
+Save under `Project/documentation/auth-service/screenshots/`:
+
+1. `27-auth-jwt-dependencies.png`
+2. `28-auth-jwt-properties.png`
+3. `29-auth-jwt-maven-build-success.png`
+
+### Git commit
+
+```bash
+git add Backend/medicare-auth-service Project/documentation/auth-service
+git commit -m "Add JWT dependencies and configuration"
+git push origin main
+```
