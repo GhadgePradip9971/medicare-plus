@@ -93,3 +93,57 @@ No User entity or authentication tables have been implemented yet. Those will be
 **Status:** Completed
 
 **Next Step:** Implement User Entity and Role Enum.
+
+## Step 3: User Entity and Role Enum
+
+### Objective
+Create the foundational user entity and role definitions for authentication and authorization.
+
+### Implementation
+
+**1. Role enum**
+
+Created `enums/Role.java` with four application roles:
+
+- `PATIENT`
+- `DOCTOR`
+- `ADMIN`
+- `BILLING_STAFF`
+
+**2. User entity**
+
+Created `entity/User.java` with these fields:
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| firstName, lastName | User's name |
+| email | Unique login identifier |
+| password | Encoded password (to be implemented in the security flow) |
+| role | User's application role |
+| enabled | Account activation status |
+| accountNonLocked | Account lock status |
+| createdAt, updatedAt | Audit timestamps |
+
+### Important implementation details
+
+- `@Entity` maps the class to a database entity.
+- `@Table` maps it to the `users` table and defines the unique email constraint.
+- `@Enumerated(EnumType.STRING)` stores role names as readable strings.
+- `@PrePersist` initializes creation and update timestamps.
+- `@PreUpdate` refreshes the update timestamp.
+
+### Verification
+
+- Maven compilation completed successfully.
+- Auth Service started successfully.
+- Verified that the `users` table was created in `medicare_auth_db`.
+
+### Screenshots
+
+Save the screenshots in `Project/documentation/auth-service/screenshots/`:
+
+- `06-auth-role-enum.png`
+- `07-auth-user-entity.png`
+- `08-auth-users-table.png`
+- `09-auth-service-step3-verification.png`
