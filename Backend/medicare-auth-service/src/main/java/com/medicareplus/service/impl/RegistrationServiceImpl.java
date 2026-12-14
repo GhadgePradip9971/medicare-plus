@@ -1,4 +1,4 @@
-package com.medicareplus.service;
+package com.medicareplus.service.impl;
 
 import com.medicareplus.dto.RegisterRequest;
 import com.medicareplus.dto.RegistrationResponse;
@@ -6,7 +6,7 @@ import com.medicareplus.entity.User;
 import com.medicareplus.enums.Role;
 import com.medicareplus.exception.EmailAlreadyRegisteredException;
 import com.medicareplus.repository.UserRepository;
-import jakarta.validation.constraints.Email;
+import com.medicareplus.service.RegistrationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

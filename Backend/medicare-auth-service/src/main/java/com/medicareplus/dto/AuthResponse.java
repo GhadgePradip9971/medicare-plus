@@ -9,9 +9,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public class AuthResponse {
 
-    private String accessToken;
-    private String tokenType;
     private Long userId;
     private String email;
     private Role role;
+    private String message;
 }

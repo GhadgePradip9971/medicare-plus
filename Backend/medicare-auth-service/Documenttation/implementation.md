@@ -205,3 +205,137 @@ git add Backend/medicare-auth-service Project/documentation/auth-service
 git commit -m "Configure BCrypt password encoder"
 git push origin main
 ```
+
+## Step 7: User Registration Service
+
+### Objective
+
+Implement the business logic for registering new patient accounts with duplicate-email validation and secure password hashing.
+
+### Components created
+
+| Component | Package | Responsibility |
+|---|---|---|
+| RegisterRequest | dto | Accepts registration details |
+| RegistrationResponse | dto | Returns safe registration details |
+| EmailAlreadyRegisteredException | exception | Handles duplicate email registration |
+| RegistrationService | service | Defines registration operation |
+| RegistrationServiceImpl | service | Implements registration business logic |
+
+### Registration process
+
+1. Receive the registration request.
+2. Normalize the email address by trimming whitespace and converting it to lowercase.
+3. Check whether the email already exists using `UserRepository`.
+4. Create a new User entity.
+5. Encode the password using `BCryptPasswordEncoder`.
+6. Assign the `PATIENT` role on the server.
+7. Set the account as enabled and unlocked.
+8. Save the user using `UserRepository`.
+9. Return a `RegistrationResponse` without exposing the password.
+
+### Security implementation
+
+- Public registration is restricted to the `PATIENT` role.
+- Users cannot assign themselves `ADMIN` or `BILLING_STAFF` roles.
+- Passwords are encoded before database persistence.
+- Raw passwords are never returned in API responses.
+- Email uniqueness is protected by the database unique constraint.
+
+### Transaction management
+
+The registration method uses `@Transactional` to ensure database operations are handled within a transaction.
+
+### Verification
+
+Run:
+
+```bash
+mvn clean compile
+```
+
+Expected result: `BUILD SUCCESS`.
+
+Registration API testing will be performed after the REST controller and endpoint are implemented.
+
+### Screenshots
+
+Save under `Project/documentation/auth-service/screenshots/`:
+
+1. `18-auth-register-request-updated.png`
+2. `19-auth-registration-response.png`
+3. `20-auth-registration-service.png`
+4. `21-auth-registration-service-build-success.png`
+
+### Git commit
+
+```bash
+git add Backend/medicare-auth-service Project/documentation/auth-service
+git commit -m "Implement user registration service"
+git push origin main
+```
+
+## Step 8: Login Service
+
+### Objective
+
+Implement login business logic to authenticate users using their registered email address and password.
+
+### Components created or updated
+
+| Component | Package | Responsibility |
+|---|---|---|
+| InvalidCredentialsException | exception | Handles invalid login credentials |
+| AccountDisabledException | exception | Handles disabled or locked accounts |
+| AuthenticationService | service | Defines the login operation |
+| AuthenticationServiceImpl | service | Implements credential verification |
+| AuthResponse | dto | Returns authenticated user information |
+
+### Login process
+
+1. Normalize the submitted email address.
+2. Retrieve the user using `UserRepository.findByEmail()`.
+3. Reject unknown email addresses.
+4. Verify that the account is enabled and unlocked.
+5. Compare the submitted password with the stored BCrypt hash.
+6. Return user ID, email, role, and a success message.
+
+### Security implementation
+
+- Password verification uses `PasswordEncoder.matches()`.
+- Raw passwords are never stored or returned.
+- Unknown email and incorrect password use the same invalid-credentials message.
+- Disabled and locked accounts cannot authenticate.
+- The login method uses `@Transactional(readOnly = true)`.
+
+### JWT status
+
+JWT generation is not included in this step. It will be implemented separately, and the response DTO will be extended when token generation is available.
+
+### Verification
+
+Run:
+
+```bash
+mvn clean compile
+```
+
+Expected result: `BUILD SUCCESS`.
+
+### Screenshots
+
+Save under `Project/documentation/auth-service/screenshots/`:
+
+1. `22-auth-invalid-credentials-exception.png`
+2. `23-authentication-service-interface.png`
+3. `24-authentication-service-implementation.png`
+4. `25-auth-response-updated.png`
+5. `26-auth-login-service-build-success.png`
+
+### Git commit
+
+```bash
+git add Backend/medicare-auth-service Project/documentation/auth-service
+git commit -m "Implement user login service"
+git push origin main
+```
