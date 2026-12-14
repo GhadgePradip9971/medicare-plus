@@ -403,3 +403,81 @@ git add Backend/medicare-auth-service Project/documentation/auth-service
 git commit -m "Add JWT dependencies and configuration"
 git push origin main
 ```
+
+## Step 10: JWT Service Implementation
+
+### Objective
+
+Create a reusable JWT service for generating signed access tokens, extracting claims, and validating token signatures and expiration.
+
+### Component created
+
+**File:** `security/JwtService.java`
+
+### Configuration
+
+The service reads these properties:
+
+```properties
+app.jwt.secret=${JWT_SECRET}
+app.jwt.expiration-ms=900000
+```
+
+The signing secret is provided through an environment variable and is not stored in source control.
+
+### Methods implemented
+
+| Method | Responsibility |
+|---|---|
+| `generateToken()` | Generates a signed access token |
+| `extractEmail()` | Extracts the email subject |
+| `extractRole()` | Extracts the role claim |
+| `extractExpiration()` | Reads token expiration |
+| `isTokenValid()` | Validates signature and expiration |
+| `extractAllClaims()` | Parses and verifies signed claims |
+
+### JWT implementation details
+
+- Uses JJWT for token creation and parsing.
+- Uses an HMAC signing key derived from the Base64-encoded secret.
+- Includes email as the JWT subject.
+- Includes the user's role as a claim.
+- Sets token issue and expiration timestamps.
+- Verifies the signature before trusting token claims.
+- Uses a 15-minute access-token lifetime.
+
+### Security considerations
+
+- The JWT secret is not hardcoded.
+- The JWT secret is not committed to Git.
+- JWT payloads must not contain passwords or sensitive patient information.
+- Invalid signatures and expired tokens are rejected.
+
+### Verification
+
+Run:
+
+```bash
+mvn clean compile
+```
+
+Expected result: `BUILD SUCCESS`.
+
+Start the application to verify that the JWT service initializes with the configured environment variable.
+
+### Screenshots
+
+Save under `Project/documentation/auth-service/screenshots/`:
+
+1. `30-auth-security-package.png`
+2. `31-auth-jwt-service-generation.png`
+3. `32-auth-jwt-service-validation.png`
+4. `33-auth-jwt-service-build-success.png`
+
+### Git commit
+
+```bash
+git add Backend/medicare-auth-service Project/documentation/auth-service
+git commit -m "Implement JWT service for token generation and validation"
+git push origin main
+```
