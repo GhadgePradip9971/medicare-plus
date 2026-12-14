@@ -481,3 +481,36 @@ git add Backend/medicare-auth-service Project/documentation/auth-service
 git commit -m "Implement JWT service for token generation and validation"
 git push origin main
 ```
+
+## Step 11: JWT Integration with Login
+
+### Objective
+Integrate JWT token generation into the authentication workflow so that users receive an access token after successful login.
+
+### Implementation
+1. Updated `AuthResponse` to include:
+   - `accessToken`
+   - `tokenType`
+   - `userId`
+   - `email`
+   - `role`
+   - `message`
+2. Injected `JwtService` into `AuthenticationServiceImpl`.
+3. Validated the user's email and password.
+4. Checked whether the account is enabled and unlocked.
+5. Generated a JWT containing the user's email and role.
+6. Returned the token with the user's basic account details.
+
+### Login Response
+A successful login returns a response containing a Bearer access token and basic user information.
+
+### Security Notes
+- Passwords are verified using BCrypt.
+- Passwords are never included in the login response.
+- JWT signing secrets must remain outside source control.
+- The access token must be sent by clients using the `Authorization: Bearer <token>` header.
+
+### Verification
+Run `mvn clean compile` and test successful and unsuccessful login scenarios.
+
+**Status:** Implementation provided; mark complete after local verification.

@@ -6,6 +6,7 @@ import com.medicareplus.entity.User;
 import com.medicareplus.exception.AccountDisabledException;
 import com.medicareplus.exception.InvalidCredentialsException;
 import com.medicareplus.repository.UserRepository;
+import com.medicareplus.security.JwtService;
 import com.medicareplus.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,41 +19,41 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     @Override
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
 
-        String normalizedEmail = request.getEmail()
-                .trim()
-                .toLowerCase();
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
 
         User user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new InvalidCredentialsException(
-                        "Invalid email or password"
-                ));
+                .orElseThrow(() ->
+                        new InvalidCredentialsException("Invalid email or password")
+                );
 
         if (!user.isEnabled() || !user.isAccountNonLocked()) {
             throw new AccountDisabledException(
-                    "Your account is disabled or locked. Please contact support."
+                    "Account is disabled or locked"
             );
         }
 
-        boolean passwordMatches = passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword()
-        );
-        if (!passwordMatches) {
-            throw new InvalidCredentialsException(
-                    "Invalid email or password"
-            );
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new InvalidCredentialsException("Invalid email or password");
         }
 
-        return new AuthResponse(
-                user.getId(),
+        String token = jwtService.generateToken(
                 user.getEmail(),
-                user.getRole(),
-                "Login successful"
+                user.getRole().name()
         );
+
+        return AuthResponse.builder()
+                .accessToken(token)
+                .tokenType("Bearer")
+                .userId(user.getId())
+                .email(user.getEmail())
+                .role(user.getRole())
+                .message("Login successful")
+                .build();
     }
 }
