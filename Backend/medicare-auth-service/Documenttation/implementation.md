@@ -614,3 +614,86 @@ Protected endpoints will require JWT Bearer authentication after JWT security in
 
 **Status:** Architecture and authentication flow agreed; complete after security configuration and integration testing.
 ----------------
+## Swagger / OpenAPI Integration
+
+### Objective
+Integrate Swagger UI to provide interactive API documentation and allow developers to test Auth Service endpoints.
+
+### Dependency
+Added `springdoc-openapi-starter-webmvc-ui` version `2.8.15` to the Maven project.
+
+### Configuration
+Created `OpenApiConfig.java` to define:
+- API title
+- API description
+- API version
+- Contact metadata
+
+Added OpenAPI annotations to the authentication controller to describe registration and login endpoints.
+
+### Security Configuration
+Swagger endpoints must be permitted in Spring Security:
+- `/swagger-ui/**`
+- `/swagger-ui.html`
+- `/v3/api-docs/**`
+
+### Access URLs
+- Swagger UI: `http://localhost:8081/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8081/v3/api-docs`
+
+### Verification
+1. Start the Auth Service.
+2. Open Swagger UI.
+3. Verify registration and login endpoints appear.
+4. Execute registration with test data.
+5. Execute login with the registered credentials.
+6. Verify response status codes and response bodies.
+
+### Screenshots
+Save evidence in `Project/documentation/auth-service/screenshots/`:
+- `swagger-01-ui-home.png`
+- `swagger-02-auth-endpoints.png`
+- `swagger-03-registration-test.png`
+- `swagger-04-login-test.png`
+
+**Status:** Mark complete after successful local verification.
+-----------------
+## Step 12: Auth REST Controller Implementation
+
+### Objective
+Expose registration and login business operations through REST APIs.
+
+### File
+`src/main/java/com/medicareplus/controller/AuthController.java`
+
+### Base URL
+`/api/v1/auth`
+
+### Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/register` | Register a new patient |
+| POST | `/login` | Authenticate a user and generate JWT |
+
+### Implementation Details
+- Used `@RestController` to expose REST endpoints.
+- Used `@RequestMapping` to define the common API path.
+- Used constructor injection through Lombok `@RequiredArgsConstructor`.
+- Used `@Valid` for request validation.
+- Connected controller methods to RegistrationService and AuthenticationService.
+- Used `ResponseEntity` to return appropriate HTTP responses.
+- Added OpenAPI operation and tag annotations.
+
+### Verification
+- Compile the project using `mvn clean compile`.
+- Test registration and login using Postman.
+- Confirm both endpoints appear in Swagger UI.
+
+### Screenshots
+Save screenshots in `Project/documentation/auth-service/screenshots/`:
+- `auth-12-controller-code.png`
+- `auth-12-registration-api.png`
+- `auth-12-login-api.png`
+
+**Status:** Mark complete after local verification.
