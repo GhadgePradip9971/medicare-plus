@@ -697,3 +697,78 @@ Save screenshots in `Project/documentation/auth-service/screenshots/`:
 - `auth-12-login-api.png`
 
 **Status:** Mark complete after local verification.
+-------------------------------------------
+
+# Step 13: Spring Security Filter Chain Configuration
+
+## 1. Objective
+
+Configure Spring Security to control incoming HTTP requests in the MediCare Plus Auth Service.
+
+The purpose is to replace Spring Security's default HTTP Basic and form-based authentication with a stateless REST API security architecture that will use JWT authentication.
+
+## 2. File Created or Updated
+
+`src/main/java/com/medicareplus/config/SecurityConfig.java`
+
+## 3. Implementation Details
+
+Configured the following:
+
+- PasswordEncoder using BCryptPasswordEncoder.
+- Custom SecurityFilterChain bean.
+- CSRF disabled for the stateless Bearer-token API configuration.
+- HTTP Basic authentication disabled.
+- Form login disabled.
+- SessionCreationPolicy set to STATELESS.
+- Swagger UI and OpenAPI documentation endpoints permitted.
+- Registration and login endpoints permitted.
+- All remaining endpoints require authentication.
+
+## 4. Public Endpoints
+
+| Endpoint | Access |
+|---|---|
+| `/swagger-ui/**` | Public |
+| `/swagger-ui.html` | Public |
+| `/v3/api-docs/**` | Public |
+| `/api/v1/auth/register` | Public |
+| `/api/v1/auth/login` | Public |
+
+## 5. Protected Endpoint Rule
+
+All other endpoints are configured to require an authenticated security context.
+
+JWT authentication filter integration will be implemented in a subsequent step.
+
+## 6. Execution Flow
+
+1. Client sends an HTTP request.
+2. Spring Security Filter Chain intercepts the request.
+3. Configured authorization rules are evaluated.
+4. Public requests are allowed.
+5. Protected requests require authentication.
+6. Authorized requests proceed to their controllers.
+
+## 7. Verification
+
+- Execute `mvn clean compile`.
+- Start the Auth Service.
+- Verify Swagger UI opens without the default login popup.
+- Verify registration and login remain accessible.
+- Confirm protected requests are not publicly accessible.
+
+## 8. Screenshots
+
+Save screenshots under:
+
+`Project/documentation/auth-service/screenshots/`
+
+Suggested filenames:
+- `step-13-security-config.png`
+- `step-13-swagger-public-access.png`
+- `step-13-application-started.png`
+
+## 9. Status
+
+Implementation provided. Mark complete after successful local verification.
