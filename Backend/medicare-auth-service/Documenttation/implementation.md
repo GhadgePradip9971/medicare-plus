@@ -339,6 +339,49 @@ git add Backend/medicare-auth-service Project/documentation/auth-service
 git commit -m "Implement user login service"
 git push origin main
 ```
+## Swagger / OpenAPI Integration
+
+### Objective
+Integrate Swagger UI to provide interactive API documentation and allow developers to test Auth Service endpoints.
+
+### Dependency
+Added `springdoc-openapi-starter-webmvc-ui` version `2.8.15` to the Maven project.
+
+### Configuration
+Created `OpenApiConfig.java` to define:
+- API title
+- API description
+- API version
+- Contact metadata
+
+Added OpenAPI annotations to the authentication controller to describe registration and login endpoints.
+
+### Security Configuration
+Swagger endpoints must be permitted in Spring Security:
+- `/swagger-ui/**`
+- `/swagger-ui.html`
+- `/v3/api-docs/**`
+
+### Access URLs
+- Swagger UI: `http://localhost:8081/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8081/v3/api-docs`
+
+### Verification
+1. Start the Auth Service.
+2. Open Swagger UI.
+3. Verify registration and login endpoints appear.
+4. Execute registration with test data.
+5. Execute login with the registered credentials.
+6. Verify response status codes and response bodies.
+
+### Screenshots
+Save evidence in `Project/documentation/auth-service/screenshots/`:
+- `swagger-01-ui-home.png`
+- `swagger-02-auth-endpoints.png`
+- `swagger-03-registration-test.png`
+- `swagger-04-login-test.png`
+
+**Status:** Mark complete after successful local verification.
 ## Step 9: JWT Dependency and Configuration
 
 ### Objective
