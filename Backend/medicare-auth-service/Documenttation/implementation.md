@@ -820,3 +820,57 @@ Save screenshots in `Project/documentation/auth-service/screenshots/`:
 
 ## Next step
 Implement the JWT authentication filter to validate Bearer tokens on protected API requests.
+============================================================
+# Step 15 – JWT Authentication Filter
+
+## Objective
+Implement a JWT authentication filter and register it in the Spring Security filter chain.
+
+## Why this implementation is required
+The Auth Service generates JWT access tokens during login. However, protected APIs need a mechanism to validate those tokens on subsequent requests. The JWT filter connects incoming Bearer tokens to Spring Security authentication.
+
+## Files updated
+- `security/JwtService.java`
+- `security/JwtAuthenticationFilter.java`
+- `config/SecurityConfig.java`
+
+## Implementation details
+1. Added an overloaded `isTokenValid()` method to validate the token against the loaded user's email and account status.
+2. Created `JwtAuthenticationFilter`, extending `OncePerRequestFilter`.
+3. Extracted the JWT from the Authorization header.
+4. Loaded the user through `UserDetailsService`.
+5. Validated the token and account status.
+6. Created an authenticated `UsernamePasswordAuthenticationToken`.
+7. Stored the authentication in `SecurityContextHolder`.
+8. Registered the JWT filter before `UsernamePasswordAuthenticationFilter`.
+
+## Request flow
+1. Client sends an API request with an Authorization Bearer token.
+2. JWT filter extracts the token.
+3. JWT service extracts the email and validates the token.
+4. CustomUserDetailsService retrieves the user from MySQL.
+5. User account status and token validity are checked.
+6. Spring Security authentication is stored in the security context.
+7. The request proceeds to authorization and the target endpoint.
+
+## Verification checklist
+- [ ] Maven compilation succeeds.
+- [ ] Application starts successfully.
+- [ ] Registration still works.
+- [ ] Login still returns an access token.
+- [ ] Requests without a token cannot access protected APIs.
+- [ ] Invalid and expired tokens are rejected.
+- [ ] Valid tokens authenticate the matching user.
+
+## Implementation status
+Implementation provided. Verification is pending until the checks above are completed.
+
+## Screenshot evidence
+Save under `Project/documentation/auth-service/screenshots/`:
+- `step-15-jwt-service-validation.png`
+- `step-15-jwt-authentication-filter.png`
+- `step-15-security-filter-chain.png`
+- `step-15-application-started.png`
+
+## Next step
+Implement and test role-based authorization for PATIENT, DOCTOR, ADMIN and BILLING_STAFF.

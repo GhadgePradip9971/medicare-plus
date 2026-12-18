@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -44,7 +45,8 @@ public class JwtService {
     }
 
     public String extractEmail(String token) {
-        return extractClaim(token, Claims::getSubject);
+        return
+                extractClaim(token, Claims::getSubject);
     }
 
     public String extractRole(String token) {
@@ -57,12 +59,22 @@ public class JwtService {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    public boolean isTokenValid(String token) {
+    public boolean isTokenValid(String token, UserDetails userDetails) {
         try {
-            return extractExpiration(token).after(new Date());
+            String email = extractEmail(token);
+
+            return email.equals(userDetails.getUsername())
+                    && isTokenValid(token)
+                    && userDetails.isEnabled()
+                    && userDetails.isAccountNonLocked();
+
         } catch (RuntimeException exception) {
             return false;
         }
+    }
+
+    private boolean isTokenValid(String token) {
+        return false;
     }
 
     private <T> T extractClaim(
