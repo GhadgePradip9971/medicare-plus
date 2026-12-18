@@ -874,3 +874,68 @@ Save under `Project/documentation/auth-service/screenshots/`:
 
 ## Next step
 Implement and test role-based authorization for PATIENT, DOCTOR, ADMIN and BILLING_STAFF.
+--------------------------------------------------
+# Step 16 – Role-Based Authorization (RBAC)
+
+## Objective
+Implement role-based authorization using Spring Security.
+
+## Why this implementation is required
+Authentication identifies the user, while authorization determines which resources the user can access. RBAC restricts access according to the application's four roles: PATIENT, DOCTOR, ADMIN and BILLING_STAFF.
+
+## Implementation
+Updated `SecurityConfig.java`:
+- Added `@EnableMethodSecurity`.
+- Configured ADMIN-only URL patterns.
+- Configured PATIENT-only URL patterns.
+- Configured DOCTOR-only URL patterns.
+- Configured BILLING_STAFF-only URL patterns.
+- Retained public registration and login endpoints.
+- Retained authentication requirements for all other endpoints.
+- Preserved JWT filter registration.
+
+## Authorization rules
+
+| URL pattern | Required role |
+|---|---|
+| `/api/v1/admin/**` | ADMIN |
+| `/api/v1/patient/**` | PATIENT |
+| `/api/v1/doctor/**` | DOCTOR |
+| `/api/v1/billing/**` | BILLING_STAFF |
+| Other protected URLs | Any authenticated user |
+
+## Method-level security
+Enabled method-level authorization using `@EnableMethodSecurity`.
+
+Example:
+`@PreAuthorize("hasRole('ADMIN')")`
+
+Spring Security checks the user's authorities. Since authorities are stored with the `ROLE_` prefix, `hasRole('ADMIN')` checks for `ROLE_ADMIN`.
+
+## Request flow
+1. Client sends a request with a JWT.
+2. JWT filter authenticates the user.
+3. User authorities are loaded from the database.
+4. Spring Security checks the URL authorization rule.
+5. Access is granted if the required role matches.
+6. A user without the required role receives an authorization denial.
+
+## Verification checklist
+- [ ] Maven compilation succeeds.
+- [ ] Application starts successfully.
+- [ ] Public registration and login remain accessible.
+- [ ] JWT authentication filter remains active.
+- [ ] Method-level security is enabled.
+- [ ] Role-specific endpoint testing is completed when those endpoints are implemented.
+
+## Implementation status
+Implementation provided. Compilation and startup verification pending confirmation. Full role authorization testing is pending creation of protected endpoints.
+
+## Screenshot evidence
+Save under `Project/documentation/auth-service/screenshots/`:
+- `step-16-security-config-rbac.png`
+- `step-16-method-security-enabled.png`
+- `step-16-application-started.png`
+
+## Next step
+Implement the authenticated user profile endpoint to retrieve the currently logged-in user's information.
