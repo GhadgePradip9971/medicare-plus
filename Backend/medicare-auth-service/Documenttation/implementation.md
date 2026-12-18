@@ -772,3 +772,51 @@ Suggested filenames:
 ## 9. Status
 
 Implementation provided. Mark complete after successful local verification.
+-----------------------------------
+# Step 14 – Database-backed UserDetailsService
+
+## Objective
+Implement a custom Spring Security `UserDetailsService` that retrieves registered users from the Auth Service MySQL database.
+
+## Why this implementation is required
+Spring Security needs a standard mechanism to load user details during authentication. The Auth Service already stores registered users in the `users` table, so using a database-backed service keeps authentication connected to the application's actual user records.
+
+Providing a custom `UserDetailsService` also causes Spring Boot's default in-memory user auto-configuration to back off.
+
+## Implementation
+Created `CustomUserDetailsService.java` in the `com.medicareplus.security` package.
+
+The service:
+- Implements Spring Security's `UserDetailsService`.
+- Retrieves users through `UserRepository.findByEmail()`.
+- Normalizes email addresses before lookup.
+- Returns the stored BCrypt password hash.
+- Converts the application role into a Spring Security authority using the `ROLE_` prefix.
+- Maps the user's enabled and account-non-locked flags to Spring Security account status.
+
+## Request and implementation flow
+1. Spring Security requests user details using an email address.
+2. `CustomUserDetailsService` normalizes the email.
+3. `UserRepository` retrieves the corresponding user from MySQL.
+4. The database user is converted into Spring Security's `UserDetails`.
+5. Spring Security receives the username, password hash, authorities and account status.
+
+## Verification checklist
+- [ ] Maven compilation succeeds.
+- [ ] Auth Service starts successfully.
+- [ ] No default generated-password message appears in the startup console.
+- [ ] Existing registration endpoint works.
+- [ ] Existing login endpoint works.
+- [ ] User role and account status are mapped correctly.
+
+## Implementation status
+Implementation provided. Verification is pending until the checks above are completed.
+
+## Screenshot evidence
+Save screenshots in `Project/documentation/auth-service/screenshots/`:
+- `step-14-custom-user-details-service.png`
+- `step-14-application-started.png`
+- `step-14-no-default-generated-password.png`
+
+## Next step
+Implement the JWT authentication filter to validate Bearer tokens on protected API requests.
