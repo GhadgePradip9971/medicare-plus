@@ -939,3 +939,67 @@ Save under `Project/documentation/auth-service/screenshots/`:
 
 ## Next step
 Implement the authenticated user profile endpoint to retrieve the currently logged-in user's information.
+-------------------------------------------------------------------
+
+## Step 16 – Role-Based Access Control (RBAC) Verification
+
+### Objective
+Configure and verify role-based authorization in the MediCare Plus Auth Service using Spring Security.
+
+### Why RBAC is required
+Authentication confirms the identity of a user. Authorization determines which operations that authenticated user can perform. MediCare Plus uses four roles: PATIENT, DOCTOR, ADMIN and BILLING_STAFF.
+
+### Implementation
+- Enabled method-level security using `@EnableMethodSecurity`.
+- Configured stateless security using `SessionCreationPolicy.STATELESS`.
+- Disabled CSRF, HTTP Basic and form-based login for the REST API.
+- Kept registration, login and Swagger documentation publicly accessible.
+- Restricted `/api/v1/admin/**` endpoints to users with the ADMIN role.
+- Required authentication for other endpoints by default.
+- Registered `JwtAuthenticationFilter` before `UsernamePasswordAuthenticationFilter`.
+- Added a temporary admin security-check endpoint protected by `@PreAuthorize("hasRole('ADMIN')")`.
+
+### Authorization Flow
+1. Client sends a request with a Bearer JWT.
+2. JwtAuthenticationFilter extracts the token.
+3. JwtService verifies the token and extracts the email.
+4. CustomUserDetailsService loads the current user and role from the database.
+5. The filter validates the token and account state.
+6. Spring Security stores the authenticated user and authorities in SecurityContextHolder.
+7. URL-level and method-level authorization rules evaluate the user's role.
+8. The request is allowed or rejected.
+
+### Verification Scenarios
+| Scenario | Expected result |
+|---|---|
+| Admin endpoint without token | 401 Unauthorized |
+| Admin endpoint with PATIENT token | 403 Forbidden |
+| Admin endpoint with ADMIN token | 200 OK |
+| Invalid or expired token | Request remains unauthenticated |
+| Valid token with insufficient role | 403 Forbidden |
+
+### Important Architecture Boundary
+The Auth Service security configuration protects only Auth Service endpoints. Patient, Doctor, Appointment, Medical Record and Billing services must independently validate JWTs and enforce their own authorization policies. The API Gateway does not replace service-level authorization.
+
+### Verification Status
+Implementation: Provided.
+
+Compilation: Pending user verification.
+
+Postman RBAC tests: Pending user verification.
+
+Temporary security-check endpoint: Remove after verification or replace with a genuine admin endpoint.
+
+Documentation status: Implementation documented; verification results to be added after testing.
+
+### Screenshot Evidence
+Save screenshots under:
+`Project/documentation/auth-service/screenshots/`
+
+Suggested filenames:
+- `step-16-security-config.png`
+- `step-16-admin-endpoint.png`
+- `step-16-no-token-401.png`
+- `step-16-patient-role-403.png`
+- `step-16-admin-role-200.png`
+- `step-16-maven-compile-success.png`

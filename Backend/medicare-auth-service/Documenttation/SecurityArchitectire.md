@@ -72,3 +72,4 @@ Role authorities use the ROLE_ prefix. URL-level and method-level authorization 
 
 ## 8. Current status
 JWT generation, login integration, database-backed user lookup and JWT request filter have been implemented. Further verification and the remaining six implementation steps are pending.
+---------------------------------------------------------
