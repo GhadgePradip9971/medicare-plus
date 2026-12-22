@@ -1176,3 +1176,81 @@ Swagger UI verification: Pending user verification.
 JWT-protected API testing: Pending user verification.
 
 Documentation: Implementation documented; add actual test results after verification.
+----------------------------
+## Step 19 – Global Exception Handling
+
+### Objective
+Implement centralized exception handling for the MediCare Plus Auth Service using Spring's `@RestControllerAdvice`.
+
+### Why This Is Required
+Centralized exception handling provides consistent API error responses, avoids repeating try-catch blocks in controllers, improves frontend error handling and prevents internal technical details from being exposed to clients.
+
+### Implementation Components
+
+**1. ErrorResponse DTO**
+- Represents a standard API error response.
+- Contains timestamp, HTTP status, error description, message, request path and optional validation errors.
+- Does not expose internal stack traces or sensitive information.
+
+**2. GlobalExceptionHandler**
+- Uses `@RestControllerAdvice` to handle exceptions across REST controllers.
+- Uses `@ExceptionHandler` methods to map known exceptions to HTTP responses.
+- Logs unexpected server exceptions.
+- Returns a generic message for unexpected errors.
+
+### Exception-to-HTTP Mapping
+
+| Exception / condition | HTTP status |
+|---|---|
+| EmailAlreadyRegisteredException | 409 Conflict |
+| InvalidCredentialsException | 401 Unauthorized |
+| AccountDisabledException | 403 Forbidden |
+| MethodArgumentNotValidException | 400 Bad Request |
+| HttpMessageNotReadableException | 400 Bad Request |
+| AccessDeniedException reaching MVC | 403 Forbidden |
+| AuthenticationException reaching MVC | 401 Unauthorized |
+| Unexpected exception | 500 Internal Server Error |
+
+### Request and Exception Flow
+1. Client sends an API request.
+2. Controller delegates processing to the service layer.
+3. An exception occurs during validation or business processing.
+4. GlobalExceptionHandler identifies the exception.
+5. The corresponding handler creates an ErrorResponse.
+6. The API returns a consistent JSON response with the appropriate HTTP status.
+
+### Verification Scenarios
+
+| Test | Expected result |
+|---|---|
+| Register an already registered email | 409 Conflict |
+| Login with an incorrect password | 401 Unauthorized |
+| Submit invalid registration fields | 400 Bad Request |
+| Submit malformed JSON | 400 Bad Request |
+| Unexpected application exception | 500 Internal Server Error |
+
+### Security Considerations
+- Do not return stack traces or internal database details.
+- Do not expose password hashes or JWT secrets.
+- Use generic messages for unexpected server failures.
+- Security-filter authentication and authorization errors may require separate handlers because they can occur before controller advice is invoked.
+
+### Screenshot Evidence
+Save screenshots under:
+`Project/documentation/auth-service/screenshots/`
+
+Suggested filenames:
+- `step-19-global-exception-handler.png`
+- `step-19-duplicate-email-409.png`
+- `step-19-invalid-login-401.png`
+- `step-19-validation-error-400.png`
+- `step-19-maven-compile-success.png`
+
+### Verification Status
+Implementation: Provided.
+
+Compilation: Pending user verification.
+
+Postman exception tests: Pending user verification.
+
+Documentation: Implementation documented; add actual test results after verification.
