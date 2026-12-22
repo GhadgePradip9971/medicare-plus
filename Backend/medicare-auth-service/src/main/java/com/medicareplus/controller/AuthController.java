@@ -5,6 +5,7 @@ import com.medicareplus.service.AuthenticationService;
 import com.medicareplus.service.CurrentUserService;
 import com.medicareplus.service.RegistrationService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +62,7 @@ public class AuthController {
 
 
     @GetMapping("/me")
+    @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Get current authenticated user",
             description = "Returns the profile information of the user authenticated by JWT."

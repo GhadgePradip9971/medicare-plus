@@ -1098,3 +1098,81 @@ Postman testing: Pending user verification.
 Swagger endpoint visibility: Pending user verification.
 
 Documentation: Implementation documented; add actual test results after verification.
+------------------------------------------------------------------
+
+## Step 18 – Swagger JWT Bearer Authentication
+
+### Objective
+Configure Swagger UI to support JWT Bearer authentication for protected Auth Service APIs.
+
+### Why This Is Required
+Swagger allows developers to explore and test REST APIs. Secured endpoints need an authentication token. Adding a Bearer JWT security scheme allows the developer to authorize Swagger once and reuse the token when calling protected endpoints.
+
+### Implementation
+
+**1. OpenApiConfig**
+- Configured an HTTP security scheme.
+- Set the authentication scheme to `bearer`.
+- Set the token format to `JWT`.
+- Registered the security scheme with the name `bearerAuth`.
+
+**2. Protected Endpoint Annotations**
+- Added `@SecurityRequirement(name = "bearerAuth")` to protected endpoints.
+- Applied the annotation to `GET /api/v1/auth/me`.
+- Applied the annotation to other protected Auth Service endpoints where applicable.
+- Kept registration and login endpoints public.
+
+### Swagger URLs
+- Swagger UI: `http://localhost:8081/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8081/v3/api-docs`
+
+### JWT Authorization Flow
+1. Open Swagger UI.
+2. Execute the login API using valid credentials.
+3. Copy the accessToken from the login response.
+4. Click the Authorize button.
+5. Enter the JWT access token.
+6. Confirm authorization.
+7. Execute protected APIs.
+8. Swagger sends the Bearer token in the Authorization request header.
+9. JwtAuthenticationFilter validates the token and Spring Security applies authorization rules.
+
+### Verification Scenarios
+
+| Test | Expected result |
+|---|---|
+| Swagger UI opens | Swagger documentation is visible |
+| Authorize button appears | JWT scheme is configured |
+| OpenAPI JSON contains bearerAuth | Security scheme is registered |
+| `/api/v1/auth/me` without token | 401 Unauthorized |
+| `/api/v1/auth/me` with valid token | 200 OK |
+| Admin endpoint with PATIENT token | 403 Forbidden |
+| Admin endpoint with ADMIN token | 200 OK |
+| Register and login endpoints | Remain public |
+
+### Security Notes
+- Do not commit real JWT tokens or secrets.
+- Do not add Bearer security requirements to public registration and login endpoints.
+- Swagger authentication is a testing convenience; it does not replace server-side JWT validation.
+- Use a short-lived access token and keep the JWT secret outside source control.
+
+### Screenshot Evidence
+Save screenshots under:
+`Project/documentation/auth-service/screenshots/`
+
+Suggested filenames:
+- `step-18-swagger-authorize-button.png`
+- `step-18-openapi-bearer-scheme.png`
+- `step-18-swagger-authenticated-me-api.png`
+- `step-18-swagger-admin-role-test.png`
+
+### Verification Status
+Implementation: Provided.
+
+Compilation: Pending user verification.
+
+Swagger UI verification: Pending user verification.
+
+JWT-protected API testing: Pending user verification.
+
+Documentation: Implementation documented; add actual test results after verification.
