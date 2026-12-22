@@ -1,10 +1,8 @@
 package com.medicareplus.controller;
 
-import com.medicareplus.dto.AuthResponse;
-import com.medicareplus.dto.LoginRequest;
-import com.medicareplus.dto.RegisterRequest;
-import com.medicareplus.dto.RegistrationResponse;
+import com.medicareplus.dto.*;
 import com.medicareplus.service.AuthenticationService;
+import com.medicareplus.service.CurrentUserService;
 import com.medicareplus.service.RegistrationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,6 +24,8 @@ public class AuthController {
 
   private final AuthenticationService authenticationService;
   private final RegistrationService registrationService;
+
+    private final CurrentUserService currentUserService;
 
 
 
@@ -57,5 +58,26 @@ public class AuthController {
 
         return ResponseEntity.ok(response);
     }
+
+
+    @GetMapping("/me")
+    @Operation(
+            summary = "Get current authenticated user",
+            description = "Returns the profile information of the user authenticated by JWT."
+    )
+    public ResponseEntity<CurrentUserResponse> getCurrentUser(
+            Authentication authentication) {
+
+        CurrentUserResponse response =
+                currentUserService.getCurrentUser(authentication.getName());
+
+        return ResponseEntity.ok(response);
+    }
+
+
+
+
+
+
 
 }

@@ -1003,3 +1003,98 @@ Suggested filenames:
 - `step-16-patient-role-403.png`
 - `step-16-admin-role-200.png`
 - `step-16-maven-compile-success.png`
+- -----------------------------------------------------------------
+
+## Step 17 – Get Current Authenticated User API
+
+### Objective
+Implement `GET /api/v1/auth/me` to retrieve the profile information of the currently authenticated user.
+
+### Why This API Is Required
+After login, the frontend needs the authenticated user's ID, name, email and role. This endpoint provides that information without asking the client to submit a user ID or email.
+
+### Implementation Components
+
+**1. CurrentUserResponse**
+- Response DTO containing userId, firstName, lastName, email and role.
+- Does not expose password or password hash.
+
+**2. CurrentUserService**
+- Defines the operation for retrieving the currently authenticated user's information.
+
+**3. CurrentUserServiceImpl**
+- Retrieves the user using the authenticated email.
+- Maps the User entity to CurrentUserResponse.
+- Uses a read-only transaction.
+
+**4. AuthController**
+- Exposes `GET /api/v1/auth/me`.
+- Accepts Spring Security's Authentication object.
+- Retrieves the authenticated email using `authentication.getName()`.
+- Delegates user retrieval to CurrentUserService.
+
+### API Details
+
+**Endpoint:** GET `/api/v1/auth/me`
+
+**Authentication:** Bearer JWT required.
+
+**Success response:** 200 OK.
+
+Example:
+
+```json
+{
+  "userId": 1,
+  "firstName": "Example",
+  "lastName": "Patient",
+  "email": "patient@example.com",
+  "role": "PATIENT"
+}
+```
+
+### Request Flow
+1. Client sends the request with an Authorization Bearer token.
+2. JwtAuthenticationFilter validates the token.
+3. CustomUserDetailsService loads the authenticated account.
+4. Spring Security establishes the Authentication object.
+5. AuthController obtains the authenticated email.
+6. CurrentUserServiceImpl retrieves the matching user from UserRepository.
+7. CurrentUserResponse is returned to the client.
+
+### Security Considerations
+- The endpoint requires authentication.
+- The user identity comes from the authenticated security context.
+- No client-supplied user ID or email is used to select the account.
+- Password and password hash are never included in the response.
+- The current database role is returned.
+
+### Verification Scenarios
+
+| Test | Expected result |
+|---|---|
+| Request without token | 401 Unauthorized |
+| Request with valid PATIENT token | 200 OK |
+| Request with valid ADMIN token | 200 OK |
+| Request with invalid or expired token | 401 Unauthorized |
+
+### Screenshot Evidence
+Save screenshots under:
+`Project/documentation/auth-service/screenshots/`
+
+Suggested filenames:
+- `step-17-current-user-controller.png`
+- `step-17-current-user-success.png`
+- `step-17-current-user-unauthorized.png`
+- `step-17-maven-compile-success.png`
+
+### Verification Status
+Implementation: Provided.
+
+Compilation: Pending user verification.
+
+Postman testing: Pending user verification.
+
+Swagger endpoint visibility: Pending user verification.
+
+Documentation: Implementation documented; add actual test results after verification.
