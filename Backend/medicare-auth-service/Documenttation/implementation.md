@@ -1254,3 +1254,51 @@ Compilation: Pending user verification.
 Postman exception tests: Pending user verification.
 
 Documentation: Implementation documented; add actual test results after verification.
+--------------------------------------------------------------
+## Step 19 – Global Exception Handling Verification
+
+**Implementation:** Provided  
+**Verification:** Pending
+
+### Verification procedure
+
+1. Execute `mvn clean compile`.
+2. Start the Auth Service.
+3. Test duplicate registration using an existing email.
+4. Test login with an incorrect password.
+5. Test registration with invalid or missing fields.
+6. Send malformed JSON to the registration endpoint.
+7. Inspect each error response.
+
+### Expected results
+
+| Scenario | Expected HTTP status |
+|---|---:|
+| Duplicate email | 409 Conflict |
+| Invalid login credentials | 401 Unauthorized |
+| Bean validation failure | 400 Bad Request |
+| Malformed JSON | 400 Bad Request |
+
+### Response structure
+
+The error response should contain the timestamp, HTTP status, error description, safe message, request path, and validation errors where applicable.
+
+### Security considerations
+
+- Never expose passwords or JWT secrets.
+- Do not return stack traces to API clients.
+- Keep internal exception details in server logs.
+- Spring Security filter-chain errors may require a separate `AuthenticationEntryPoint` and `AccessDeniedHandler`; MVC exception handling alone does not handle every security error.
+
+### Screenshots
+
+Save verification screenshots under:
+
+`Project/documentation/auth-service/screenshots/`
+
+- `step-19-maven-compile-success.png`
+- `step-19-duplicate-email-409.png`
+- `step-19-invalid-login-401.png`
+- `step-19-validation-error-400.png`
+
+**Completion status:** Mark this step complete only after the build and applicable Postman tests pass.
