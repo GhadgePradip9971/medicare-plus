@@ -1302,3 +1302,61 @@ Save verification screenshots under:
 - `step-19-validation-error-400.png`
 
 **Completion status:** Mark this step complete only after the build and applicable Postman tests pass.
+-----------------------------
+## Step 20 – Complete Postman API Testing
+
+**Objective:** Verify the Auth Service registration, login, JWT authentication and role-based access control workflows.
+
+### Environment
+
+- Base URL: `http://localhost:8081`
+- Environment: `MediCare Plus - Local`
+- Token variable: `accessToken`
+
+### API test cases
+
+| Test case | Expected result |
+|---|---|
+| Patient registration | 201 Created |
+| Duplicate registration | 409 Conflict |
+| Valid patient login | 200 OK |
+| Incorrect password | 401 Unauthorized |
+| Get current user with valid token | 200 OK |
+| Get current user without token | 401 Unauthorized |
+| Admin endpoint without token | 401 Unauthorized |
+| Admin endpoint with PATIENT token | 403 Forbidden |
+| Admin endpoint with ADMIN token | 200 OK |
+| Invalid or expired JWT | 401 Unauthorized |
+
+### Verification points
+
+1. Public registration creates a PATIENT account.
+2. Passwords are stored as BCrypt hashes.
+3. Duplicate email registration is rejected.
+4. Login returns a JWT access token.
+5. The JWT is accepted by protected endpoints.
+6. The current-user endpoint returns the authenticated user's details.
+7. Role-based authorization restricts admin endpoints.
+8. Invalid and expired tokens cannot access protected resources.
+
+### Security notes
+
+- Do not store plaintext passwords.
+- Do not commit real credentials or JWT tokens.
+- Do not allow public registration to choose privileged roles.
+- Use a trusted process for admin and staff account provisioning.
+
+### Screenshots
+
+Save under `Project/documentation/auth-service/screenshots/`:
+
+- `step-20-patient-registration-success.png`
+- `step-20-duplicate-registration.png`
+- `step-20-login-jwt-response.png`
+- `step-20-invalid-login.png`
+- `step-20-current-user-success.png`
+- `step-20-unauthorized-request.png`
+- `step-20-patient-admin-access-denied.png`
+- `step-20-admin-access-success.png`
+
+**Completion status:** Pending Postman execution and verification.
